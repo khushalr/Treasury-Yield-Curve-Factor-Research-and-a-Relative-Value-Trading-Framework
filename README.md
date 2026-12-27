@@ -9,6 +9,10 @@ This repository contains a reproducible Python research pipeline, not an executa
 
 ## Tenor dashboard
 
+[Open Tenor online](https://tenor-treasury.knowinghull8.chatgpt.site) · [Refresh history](https://github.com/khushalr/Treasury-Yield-Curve-Factor-Research-and-a-Relative-Value-Trading-Framework/actions/workflows/tenor.yml)
+
+The hosted dashboard reads the latest validated public data when opened. The weekday refresh targets 6:30 p.m. Toronto time. Imported quotes stay in your browser tab. The practice scan is illustrative.
+
 [Launch the local dashboard and data pipeline](docs/TENOR.md) with daily Treasury rates, Fed fitted curves and TreasuryDirect note terms. Run `python -m scripts.dashboard --refresh --open` after installing requirements. Replace `--refresh` with `--watch` for scheduled weekday refreshes while the process runs.
 
 ## Bond calculator

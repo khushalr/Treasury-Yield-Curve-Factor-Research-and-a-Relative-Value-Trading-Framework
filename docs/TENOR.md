@@ -63,3 +63,11 @@ This option requires quotes matching the latest **CMT** session. A stale quote f
 - **Credit lab** models hypothetical semiannual bullet debt under 30E/360 accrual. Price from a Z-spread, solve for it, or specify hazard and recovery as a separate scenario.
 
 Export CSV saves the main table for the selected view. Values are model outputs. The [analytics guide](BOND_ANALYTICS.md) explains limitations including simplified settlement and discounting, model uncertainty and the distinction between research and executable pricing. Historical PCA inputs can be revised. This dashboard does not reconstruct point-in-time trading returns or route orders.
+
+## Hosted version
+
+[Open the public dashboard](https://tenor-treasury.knowinghull8.chatgpt.site). The browser reads `snapshot.json` from the `tenor-data` branch on load. If that read fails, a banner identifies the embedded fallback. Imported quote files stay in the browser. The public build rejects private quote inputs. Reload the dashboard to pick up updated data.
+
+The Tenor daily market snapshot workflow runs on main after a relevant push, on manual dispatch, and at 18:30 America/Toronto on weekdays. GitHub may delay scheduled starts. The build job has read access. A separate job with write access publishes only the validated JSON on the data branch. A failed download, data regression or test failure leaves the previous public snapshot available. Check the Actions history for the actual refresh time. No data updates require a new website deployment.
+
+To reproduce the hosted page, run `python -m scripts.market_data` and `python -m scripts.hosted_dashboard`. Publish only the generated `reports/hosted/index.html` after UI changes. The portable dashboard command described above remains offline by design.
