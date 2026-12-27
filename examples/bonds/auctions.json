@@ -1,0 +1,9 @@
+{
+  "source": "Invented inputs for the scanner walkthrough",
+  "as_of": "2026-10-23",
+  "records": [
+    {"security_type":"Note","security_term":"5-Year","cusip":"DEMO00001","auction_date":"2026-09-25","issue_date":"2026-09-30","maturity_date":"2031-09-30","int_rate":"4.125"},
+    {"security_type":"Note","security_term":"7-Year","cusip":"DEMO00002","auction_date":"2026-09-25","issue_date":"2026-09-30","maturity_date":"2033-09-30","int_rate":"4.50"},
+    {"security_type":"Note","security_term":"10-Year","cusip":"DEMO00003","auction_date":"2026-08-10","issue_date":"2026-08-15","maturity_date":"2036-08-15","int_rate":"5.00"}
+  ]
+}

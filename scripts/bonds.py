@@ -8,6 +8,7 @@ from src.valuation.curves import curve_on, load_table
 from src.valuation.pricing import BondPV, treasury_catalog
 from src.valuation.risk import risk
 from src.valuation.scenarios import scenarios
+from src.valuation.scan import scan
 
 
 def run(args):
@@ -17,6 +18,9 @@ def run(args):
     result = {"as_of": str(args.as_of), "curve": type(curve).__name__,
               "notice": "Research model value. No live quotes or trading."}
     notes = treasury_catalog(args.catalog, args.as_of)
+    if args.action == "scan":
+        result["ranked_by_absolute_residual_bp_dv01"] = scan(notes, curve, args.quotes)
+        return result
     key = args.cusip.upper().strip()
     if key not in notes:
         raise ValueError(f"Unknown CUSIP {key}. Supply a dated --catalog with this security.")
@@ -32,13 +36,16 @@ def run(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("price", "risk", "scenario"):
+    for name in ("price", "risk", "scenario", "scan"):
         p = commands.add_parser(name)
         p.add_argument("--as-of", type=date.fromisoformat, required=True)
         source = p.add_mutually_exclusive_group()
         source.add_argument("--fed", type=Path, default=Path("feds200628.csv"))
         source.add_argument("--cmt", type=Path, help="Treasury daily par CSV")
         p.add_argument("--catalog", type=Path, help="Auction JSON. Built-in example is 91282CJJ1.")
+        if name == "scan":
+            p.add_argument("--quotes", type=Path, required=True)
+            continue
         p.add_argument("--cusip", required=True)
         p.add_argument("--face", type=float, default=1000)
         if name == "scenario":
