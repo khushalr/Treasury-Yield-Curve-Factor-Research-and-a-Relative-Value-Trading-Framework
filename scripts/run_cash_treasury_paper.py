@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import pandas as pd
 from src.data.fed_curve_loader import load_fed_curve_data
+from src.valuation.curves import curve_on, load_table
 from src.research.cash_treasury import (
     construct_paper_fly, parse_auction_records, read_quotes, select_cash_notes, value_notes,
 )
@@ -17,6 +18,8 @@ def main() -> None:
     p.add_argument("--auction-file", type=Path, default=Path("data/treasury_note_auctions.json"))
     p.add_argument("--quotes-file", type=Path, required=True)
     p.add_argument("--fed-file", type=Path, default=Path("feds200628.csv"))
+    p.add_argument("--curve-model", choices=("linear", "svensson"), default="linear",
+                   help="Preserve historical linear marks or use exact-date Fed parameters.")
     p.add_argument("--direction", type=int, choices=(-1, 0, 1), required=True)
     p.add_argument("--gross-dv01", type=float, default=100.0)
     p.add_argument("--max-cusip-gap", type=float, default=.85)
@@ -37,10 +40,13 @@ def main() -> None:
     if row.isna().any():
         raise ValueError("Fitted curve has missing tenor data.")
     fitted = {t: float(row[t]) for t in range(1, 31)}
-    values = value_notes(selected, quotes, args.as_of, fitted)
+    model = None
+    if args.curve_model == "svensson":
+        model = curve_on(load_table(args.fed_file, "fed"), args.as_of, "fed")
+    values = value_notes(selected, quotes, args.as_of, fitted, curve=model)
     report = construct_paper_fly(values, args.direction, args.gross_dv01)
     report.update({
-        "as_of": args.as_of.isoformat(),
+        "as_of": args.as_of.isoformat(), "curve_model": args.curve_model,
         "auction_source": catalog.get("source"),
         "auction_retrieved_utc": catalog.get("retrieved_utc"),
         "fed_curve_file": str(args.fed_file), "quotes_file": str(args.quotes_file),

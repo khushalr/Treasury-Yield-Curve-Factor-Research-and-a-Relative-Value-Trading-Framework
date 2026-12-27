@@ -6,6 +6,7 @@ from pathlib import Path
 
 from src.valuation.curves import curve_on, load_table
 from src.valuation.pricing import BondPV, treasury_catalog
+from src.valuation.risk import risk
 
 
 def run(args):
@@ -20,13 +21,15 @@ def run(args):
         raise ValueError(f"Unknown CUSIP {key}. Supply a dated --catalog with this security.")
     bond = BondPV.build(notes[key], curve, args.face)
     result.update(bond.summary())
+    if args.action == "risk":
+        result["risk"] = risk(bond)
     return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("price",):
+    for name in ("price", "risk"):
         p = commands.add_parser(name)
         p.add_argument("--as-of", type=date.fromisoformat, required=True)
         source = p.add_mutually_exclusive_group()
