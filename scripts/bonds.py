@@ -1,0 +1,46 @@
+"""Research calculator for fixed-rate bonds. Prints a JSON report."""
+import argparse
+from datetime import date
+import json
+from pathlib import Path
+
+from src.valuation.curves import curve_on, load_table
+from src.valuation.pricing import BondPV, treasury_catalog
+
+
+def run(args):
+    source = "cmt" if args.cmt else "fed"
+    table = load_table(args.cmt or args.fed, source)
+    curve = curve_on(table, args.as_of, source)
+    result = {"as_of": str(args.as_of), "curve": type(curve).__name__,
+              "notice": "Research model value. No live quotes or trading."}
+    notes = treasury_catalog(args.catalog, args.as_of)
+    key = args.cusip.upper().strip()
+    if key not in notes:
+        raise ValueError(f"Unknown CUSIP {key}. Supply a dated --catalog with this security.")
+    bond = BondPV.build(notes[key], curve, args.face)
+    result.update(bond.summary())
+    return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    for name in ("price",):
+        p = commands.add_parser(name)
+        p.add_argument("--as-of", type=date.fromisoformat, required=True)
+        source = p.add_mutually_exclusive_group()
+        source.add_argument("--fed", type=Path, default=Path("feds200628.csv"))
+        source.add_argument("--cmt", type=Path, help="Treasury daily par CSV")
+        p.add_argument("--catalog", type=Path, help="Auction JSON. Built-in example is 91282CJJ1.")
+        p.add_argument("--cusip", required=True)
+        p.add_argument("--face", type=float, default=1000)
+    args = parser.parse_args(argv)
+    try:
+        print(json.dumps(run(args), indent=2, allow_nan=False))
+    except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
