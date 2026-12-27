@@ -7,6 +7,10 @@ A fixed-income quantitative research project that asks: **do unusual movements i
 This repository contains a reproducible Python research pipeline, not an executable trading strategy or a claim of realized profits. Its principal inputs are **Federal Reserve smoothed fitted yields**, which are not tradeable bond quotes. **Crucially, these daily-dated observations are generally published weekly and may be revised.** A 2-observation lag prevents some same-date leakage but does **not** make the backtest point-in-time executable or prove data were public when a position is assumed entered. See the [Fed methodology and publication notes](https://www.federalreserve.gov/data/nominal-yield-curve.htm).
 
 
+## Tenor dashboard
+
+[Launch the local dashboard and data pipeline](docs/TENOR.md) with daily Treasury rates, Fed fitted curves and TreasuryDirect note terms. Run `python -m scripts.dashboard --refresh --open` after installing requirements. Replace `--refresh` with `--watch` for scheduled weekday refreshes while the process runs.
+
 ## Bond calculator
 
 [Run the six-phase bond analytics walkthrough](docs/BOND_ANALYTICS.md) for Fed Svensson or Treasury par curve pricing, duration and DV01, scenario analysis, quote comparisons and corporate spread or hazard assumptions. Run this offline example after installing the dependencies.
