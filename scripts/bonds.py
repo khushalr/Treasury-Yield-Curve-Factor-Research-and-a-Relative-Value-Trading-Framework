@@ -7,6 +7,7 @@ from pathlib import Path
 from src.valuation.curves import curve_on, load_table
 from src.valuation.pricing import BondPV, treasury_catalog
 from src.valuation.risk import risk
+from src.valuation.scenarios import scenarios
 
 
 def run(args):
@@ -23,13 +24,15 @@ def run(args):
     result.update(bond.summary())
     if args.action == "risk":
         result["risk"] = risk(bond)
+    if args.action == "scenario":
+        result.update(scenarios(bond, table, source, args.bp, None if args.no_pca else args.window))
     return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("price", "risk"):
+    for name in ("price", "risk", "scenario"):
         p = commands.add_parser(name)
         p.add_argument("--as-of", type=date.fromisoformat, required=True)
         source = p.add_mutually_exclusive_group()
@@ -38,10 +41,14 @@ def main(argv=None):
         p.add_argument("--catalog", type=Path, help="Auction JSON. Built-in example is 91282CJJ1.")
         p.add_argument("--cusip", required=True)
         p.add_argument("--face", type=float, default=1000)
+        if name == "scenario":
+            p.add_argument("--bp", type=float, default=25)
+            p.add_argument("--window", type=int, default=252)
+            p.add_argument("--no-pca", action="store_true")
     args = parser.parse_args(argv)
     try:
         print(json.dumps(run(args), indent=2, allow_nan=False))
-    except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, ArithmeticError) as exc:
         parser.error(str(exc))
 
 
