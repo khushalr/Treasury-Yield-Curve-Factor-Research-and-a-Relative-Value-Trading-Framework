@@ -1,4 +1,0 @@
--r requirements.txt
-pytest>=8,<10
-
-# Optional notebook/IBKR packages are not required for reproducible research.
