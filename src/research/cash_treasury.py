@@ -13,6 +13,8 @@ import math
 from pathlib import Path
 from typing import Mapping, Sequence
 
+from src.valuation.curves import Curve
+
 import numpy as np
 
 
@@ -225,7 +227,10 @@ def read_quotes(path: Path, as_of: date) -> dict[str, BondQuote]:
 
 
 def value_notes(selected: Mapping[int, TreasuryNote], quotes: Mapping[str, BondQuote],
-                as_of: date, fitted_zero_yields_percent: Mapping[int, float]) -> dict[int, Valuation]:
+                as_of: date, fitted_zero_yields_percent: Mapping[int, float],
+                *, curve: Curve | None = None) -> dict[int, Valuation]:
+    if curve is not None and curve.as_of != as_of:
+        raise ValueError("Curve date mismatch.")
     result = {}
     for tenor, note in selected.items():
         if note.cusip not in quotes:
@@ -235,7 +240,11 @@ def value_notes(selected: Mapping[int, TreasuryNote], quotes: Mapping[str, BondQ
             raise ValueError("Quote date mismatch.")
         ytm = ytm_from_clean(note, as_of, quote.mid_clean)
         dv01 = bond_dv01_per_100(note, as_of, ytm)
-        fair = price_from_zero_curve(note, as_of, fitted_zero_yields_percent)
+        if curve is None:
+            fair = price_from_zero_curve(note, as_of, fitted_zero_yields_percent)
+        else:
+            from src.valuation.pricing import BondPV
+            fair = BondPV.build(note, curve).clean
         gap = fair-quote.mid_clean
         result[tenor] = Valuation(note, quote, (note.maturity_date-as_of).days/365.25,
                                   fair, quote.mid_clean, ytm, dv01, gap, gap/dv01)

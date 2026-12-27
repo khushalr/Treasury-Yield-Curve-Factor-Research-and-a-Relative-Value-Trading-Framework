@@ -9,3 +9,6 @@ data/demo_curve.csv
 .DS_Store
 .env
 *.log
+
+market/
+quotes/

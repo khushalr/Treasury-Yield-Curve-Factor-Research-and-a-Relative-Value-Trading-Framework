@@ -27,13 +27,8 @@ def _find_header_line(path: Path) -> int:
     raise ValueError("Could not find 'Date' header row in Fed curve CSV.")
 
 
-def load_fed_curve_data(path: Path | str, tenors: list[int]) -> pd.DataFrame:
-    """Load and clean Fed curve data for selected tenors.
-
-    The source CSV includes metadata lines before the data header, so this function
-    locates the `Date,...` header dynamically.
-    """
-
+def load_fed_table(path: Path | str) -> pd.DataFrame:
+    """Read the dated Fed table, retaining parameter and yield columns."""
     csv_path = Path(path)
     header_line = _find_header_line(csv_path)
     raw = pd.read_csv(csv_path, skiprows=header_line, na_values=["NA", ""])
@@ -49,7 +44,12 @@ def load_fed_curve_data(path: Path | str, tenors: list[int]) -> pd.DataFrame:
         raise ValueError("Missing Fed observation dates; refusing to drop rows silently.")
     if raw["Date"].duplicated().any():
         raise ValueError("Duplicate Fed observation dates.")
-    raw = raw.set_index("Date").sort_index()
+    return raw.set_index("Date").sort_index()
+
+
+def load_fed_curve_data(path: Path | str, tenors: list[int]) -> pd.DataFrame:
+    """Load and clean Fed curve data for selected tenors."""
+    raw = load_fed_table(path)
 
     cols = [f"SVENY{tenor:02d}" for tenor in tenors]
     missing = [c for c in cols if c not in raw.columns]
