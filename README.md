@@ -1,15 +1,26 @@
-# Treasury Yield Curve Factors & Relative-Value Research
+# Tenor — U.S. Treasury analytics & quantitative research
 
-**Rolling PCA · PC-hedged 5Y/7Y/10Y butterfly · retrospective mean-reversion study · synthetic cost-aware sensitivity analysis · fail-closed safety**
+**Python · NumPy / pandas · PCA factor modelling · bond valuation and risk · reproducible research**
 
-A fixed-income quantitative research project that asks: **do unusual movements in the 7-year section of the U.S. Treasury yield curve show retrospective mean-reversion patterns after lagging signals and deducting stylized turnover costs?**
+Tenor is a fixed-income research toolkit with a Treasury dashboard, bond valuation and risk calculators, and a historical yield-curve factor study. The original relative-value research asks: **do unusual movements in the 7-year section of the U.S. Treasury yield curve show retrospective mean-reversion patterns after lagging signals and deducting stylized turnover costs?**
+
+## Start here
+
+| Explore | What you will find |
+| --- | --- |
+| [Tenor dashboard and local setup](docs/TENOR.md) | Treasury curves, public-market inputs and an interactive analytics report |
+| [Bond valuation and risk](docs/BOND_ANALYTICS.md) | Coupon pricing, duration, DV01 and scenarios |
+| [Historical factor study](research/historical_study/REPORT.md) | 9,189 observations; first three PCs explain 97.9% of daily-change variance, with the negative cost-adjusted sensitivity retained |
+| [Methodology](docs/METHODOLOGY.md) | Research design, assumptions, leakage checks and limitations |
+
+## Research scope
 
 This repository contains a reproducible Python research pipeline, not an executable trading strategy or a claim of realized profits. Its principal inputs are **Federal Reserve smoothed fitted yields**, which are not tradeable bond quotes. **Crucially, these daily-dated observations are generally published weekly and may be revised.** A 2-observation lag prevents some same-date leakage but does **not** make the backtest point-in-time executable or prove data were public when a position is assumed entered. See the [Fed methodology and publication notes](https://www.federalreserve.gov/data/nominal-yield-curve.htm).
 
 
 ## Tenor dashboard
 
-[Open Tenor online](https://tenor-treasury.knowinghull8.chatgpt.site) · [Refresh history](https://github.com/khushalr/Treasury-Yield-Curve-Factor-Research-and-a-Relative-Value-Trading-Framework/actions/workflows/tenor.yml)
+[Open Tenor online](https://tenor-treasury.knowinghull8.chatgpt.site) · [Refresh history](https://github.com/khushalr/tenor/actions/workflows/tenor.yml)
 
 The hosted dashboard reads the latest validated public data when opened. The weekday refresh targets 6:30 p.m. Toronto time. Imported quotes stay in your browser tab. The practice scan is illustrative.
 
@@ -93,7 +104,7 @@ Backtest files:
 - reports/demo_backtest/summary.json: time span, active days, hypothetical gross/net P&L, illustrative Sharpe and maximum drawdown.
 - reports/demo_signal/daily_report_YYYYMMDD.{json,csv,md}: signal and explicitly blocked risk gates.
 
-**No performance statistics are hard-coded into this README.** Run the script on a documented dataset and inspect actual results, including negative results, before quoting any number.
+**The figures in the historical-study section above refer only to that fixed study and its documented assumptions.** Run the script on a documented dataset and inspect actual results, including negative results, before quoting fresh figures.
 
 ## Use the included historical Fed dataset
 
